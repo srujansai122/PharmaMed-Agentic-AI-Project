@@ -1,1 +1,1 @@
-web: gunicorn pharmamed.wsgi
+web: gunicorn pharmamed.wsgi --bind 0.0.0.0:$WPORT
