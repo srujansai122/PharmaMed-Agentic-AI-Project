@@ -1,0 +1,256 @@
+
+{% extends "myapp/base.html" %}
+{% load static %}
+
+{% block body %}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+        <div>
+            <h2 class="text-3xl font-bold text-gray-800">Cart Overview</h2>
+            <p class="text-gray-500 mt-1">Review your selected products</p>
+        </div>
+
+        <a href="{% url 'index' %}"
+           class="px-5 py-2.5 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-900 hover:text-white transition duration-300">
+            ← Back to Home
+        </a>
+    </div>
+
+    {% if cart|length > 0 %}
+
+    <!-- Cart Table -->
+    <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+
+                <thead class="bg-gray-900 text-white">
+                    <tr>
+                        <th class="px-6 py-5 text-sm font-semibold uppercase tracking-wider">Product</th>
+                        <th class="px-6 py-5 text-sm font-semibold uppercase tracking-wider">Price</th>
+                        <th class="px-6 py-5 text-sm font-semibold uppercase tracking-wider">Quantity</th>
+                        <th class="px-6 py-5 text-sm font-semibold uppercase tracking-wider">Total</th>
+                        <th class="px-6 py-5 text-sm font-semibold uppercase tracking-wider text-center">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-gray-100">
+
+                    {% for item in cart %}
+
+                    <tr class="hover:bg-gray-50 transition duration-200">
+
+                        <!-- Product -->
+                        <td class="px-6 py-5">
+                            <div class="flex items-center gap-4 min-w-[220px]">
+                                <img src="{{ item.product.image.url }}"
+                                     alt="{{ item.product.name }}"
+                                     class="w-16 h-16 rounded-lg object-cover border border-gray-200">
+
+                                <div>
+                                    <h3 class="font-semibold text-gray-800">
+                                        {{ item.product.name }}
+                                    </h3>
+                                    <p class="text-sm text-gray-500 mt-1">
+                                        {{ item.product.category }}
+                                    </p>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Price -->
+                        <td class="px-6 py-5 font-medium text-gray-700 whitespace-nowrap">
+                            ₹{{ item.price }}
+                        </td>       
+
+                        <!-- Quantity -->
+                        <td class="px-6 py-5">
+                            <form method="post" class="update-form flex flex-col gap-2">
+                                {% csrf_token %}
+
+                                <select name="qty"
+                                        class="w-20 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+
+                                    {% for i in "12345678910" %}
+                                        <option value="{{ forloop.counter }}"
+                                            {% if item.qty == forloop.counter %}selected{% endif %}>
+                                            {{ forloop.counter }}
+                                        </option>
+                                    {% endfor %}
+
+                                </select>
+
+                                <button
+                                    data-index="{{ item.product.id }}"
+                                    type="submit"
+                                    class="text-sm text-indigo-600 font-semibold hover:text-indigo-800 text-left">
+                                    Update
+                                </button>
+                            </form>
+                        </td>
+                        <!-- Item Total -->
+                        <td class="px-6 py-5 font-bold text-gray-900 whitespace-nowrap">
+                            ₹{{ item.total }}
+                        </td>
+
+                        <!-- Delete -->
+                       
+                        <td class="px-6 py-5 text-center">
+                            <form method="post" class="delete-form">
+                                {% csrf_token %}
+
+                                <button
+                                    type="button"
+                                    data-index="{{ item.product.id }}"
+                                    class="delete px-4 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-600 hover:text-white transition duration-300 text-sm font-semibold">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Cart Summary -->
+    <div class="flex justify-end mt-8">
+
+        <div class="w-full sm:w-[400px] bg-white rounded-xl shadow-lg border border-gray-100 p-6">
+
+            <h3 class="text-xl font-bold text-gray-800 mb-5">
+                Cart Summary
+            </h3>
+
+            <div class="flex justify-between text-gray-600 mb-4">
+                <span>Total Items</span>
+                <span class="font-semibold text-gray-800">
+                    {{ cart|length }}
+                </span>
+            </div>
+
+            <div class="border-t border-gray-200 pt-5 flex justify-between items-center">
+                <span class="text-lg font-bold text-gray-800">Grand Total</span>
+                <span class="text-2xl font-bold text-green-600">
+                    ₹{{ cart.get_total_price }}
+                </span>
+            </div>
+
+            <a href="{% url 'checkout' %}" class="block w-full mt-6 bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition duration-300 shadow-md text-center">
+                Proceed to Checkout →
+            </a>
+
+            <p class="text-center text-xs text-gray-400 mt-4">
+                Thank you for shopping with us!
+            </p>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <!-- Empty Cart -->
+    <div class="bg-white rounded-xl shadow-md border border-gray-100 text-center py-16 px-5">
+
+        <div class="text-6xl mb-5">🛒</div>
+
+        <h3 class="text-2xl font-bold text-gray-800">
+            Your Cart is Empty
+        </h3>
+
+        <p class="text-gray-500 mt-2">
+            You haven't added any products yet.
+        </p>
+
+        <a href="{% url 'index' %}"
+           class="inline-block mt-6 px-6 py-3 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition duration-300">
+            Continue Shopping
+        </a>
+
+    </div>
+    {% endif %}
+
+</div>
+<script>
+
+    $(document).on('click', '.delete', function(e) {
+        
+        e.preventDefault();
+
+    let product_id = $(this).data('index');
+    let button = $(this);
+
+    $.ajax({
+        type: 'POST',
+        url: '{% url "cart-item-delete" %}',
+        
+        data: {
+            product_id: product_id,
+            csrfmiddlewaretoken: '{{ csrf_token }}'
+        },
+
+        success: function(response) {
+            
+            if (response.success) {
+                button.closest('tr').fadeOut(300, function() {
+                    $(this).remove();
+                    location.reload();
+                });
+            }
+
+        },
+        
+        error: function(xhr) {
+            console.log(xhr.responseText);
+            alert('Unable to delete product');
+        }
+    });
+
+});
+
+
+
+
+
+$(document).on('submit', '.update-form', function(e) {
+
+    e.preventDefault();
+
+    let form = $(this);
+    let product_id = form.find('button').data('index');
+    let qty = form.find('select[name="qty"]').val();
+
+    $.ajax({
+        type: 'POST',
+        url: '{% url "cart-item-update" %}',
+        data: {
+            product_id: product_id,
+            qty: qty,
+            csrfmiddlewaretoken: '{{ csrf_token }}',
+            action:'post'
+        },
+
+        success: function(response) {
+            if (response.success) {
+                location.reload();
+            }
+        },
+
+        error: function(xhr) {
+            console.log(xhr.responseText);
+            alert('Unable to update quantity');
+        }
+    });
+
+});
+
+
+
+</script>
+{% endblock %}

@@ -1,0 +1,426 @@
+
+{% extends "support/base.html" %}
+
+{% block content %}
+
+<style>
+    #chat-transcript::-webkit-scrollbar,
+    #agent-activity::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    #chat-transcript::-webkit-scrollbar-track,
+    #agent-activity::-webkit-scrollbar-track {
+        background: #f1f5f9;
+    }
+
+    #chat-transcript::-webkit-scrollbar-thumb,
+    #agent-activity::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+
+    #chat-transcript::-webkit-scrollbar-thumb:hover,
+    #agent-activity::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+
+    #chat-transcript,
+    #agent-activity {
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 #f1f5f9;
+    }
+</style>
+
+<div class="space-y-5 ">
+
+    <!-- Header -->
+    <div class="flex flex-wrap items-center gap-3">
+
+        <a href="{% url 'dashboard' %}"
+           class="text-sm text-slate-500 hover:text-teal-600 transition">
+            ← Back
+        </a>
+
+        <h2 class="text-xl font-bold text-slate-800">
+            Conversation #{{ conversation.id }}
+        </h2>
+
+        <span class="text-sm text-slate-500">
+            {{ conversation.user.username }}
+            · {{ conversation.user.email }}
+            · Order #{{ conversation.order.id }}
+        </span>
+
+    </div>
+
+    <!-- Main Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        <!-- Chat Transcript -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden h-[calc(100vh-220px)] min-h-[400px]">
+
+            <!-- Panel Header -->
+            <div class="px-5 py-4 border-b border-slate-200 shrink-0">
+
+                <h3 class="font-semibold text-slate-800">
+                    Chat Transcript
+                </h3>
+
+                <p class="text-xs text-slate-400 mt-1">
+                    Customer and AI agent conversation
+                </p>
+
+            </div>
+
+            <div id="chat-transcript"
+                 class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-5 bg-slate-50">
+
+                {% for msg in messages %}
+
+                    {% if msg.role == "user" %}
+
+                    <div>
+
+                        <p class="text-xs font-semibold text-slate-500 mb-1">
+                            {{ conversation.user.username }}
+                        </p>
+
+                        <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-700 max-w-[85%] shadow-sm whitespace-pre-wrap break-words">
+                            {{ msg.content }}
+                        </div>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="flex flex-col items-end">
+
+                        <p class="text-xs font-semibold text-teal-700 mb-1">
+                            Anjali (AI Agent)
+                        </p>
+
+                        <div class="bg-teal-50 border border-teal-100 rounded-2xl rounded-tr-sm px-4 py-3 text-sm text-slate-700 max-w-[85%] whitespace-pre-wrap break-words">
+                            {{ msg.content }}
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+                {% empty %}
+
+                    <div class="text-center text-sm text-slate-400 py-10">
+                        No messages available.
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden h-[calc(100vh-220px)] min-h-[400px]">
+
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center gap-3 shrink-0">
+
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-teal-500"></span>
+                </span>
+
+                <div>
+
+                    <h3 class="font-semibold text-slate-800">
+                        Agent Activity
+                    </h3>
+
+                    <p class="text-xs text-slate-400">
+                        Real-time agent execution logs
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Activity Logs -->
+            <div id="agent-activity"
+                 class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-5">
+
+                {% for log in agentlogs %}
+
+                <div class="border-l-2 border-slate-200 pl-4">
+
+                    <div class="flex items-center gap-2 mb-2">
+
+                        {% if log.event_type == "tool_call" %}
+
+                            <span class="px-2 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">
+                                TOOL CALL
+                            </span>
+
+                        {% elif log.event_type == "tool_result" %}
+
+                            <span class="px-2 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">
+                                TOOL RESULT
+                            </span>
+
+                        {% elif log.event_type == "manager" %}
+
+                            <span class="px-2 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">
+                                MANAGER
+                            </span>
+
+                        {% elif log.event_type == "risk" %}
+
+                            <span class="px-2 py-1 rounded-md text-xs font-semibold bg-red-100 text-red-700">
+                                RISK
+                            </span>
+  
+                        {% elif log.event_type == "complaint" %}
+
+                            <span class="px-2 py-1 rounded-md text-xs font-semibold bg-orange text-red-700">
+                                Complaint
+                            </span>
+
+                        {% else %}
+
+                            <span class="px-2 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">
+                                FINAL
+                            </span>
+
+                        {% endif %}
+
+                        <span class="text-xs text-slate-400">
+                            {{ log.created_at|date:"h:i A" }}
+                        </span>
+
+                    </div>
+
+                    <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap break-words">
+                        {{ log.message }}
+                    </p>
+
+                </div>
+
+                {% empty %}
+
+                <div class="text-center text-sm text-slate-400 py-10">
+                    No agent activity recorded yet.
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+// Append new chat message
+function appendMessage(role, name, message) {
+
+    const chatTranscript = document.getElementById("chat-transcript");
+
+    const wrapper = document.createElement("div");
+    const nameElement = document.createElement("p");
+    const messageElement = document.createElement("div");
+
+    nameElement.textContent = role === "user"
+        ? name
+        : name + " (AI Agent)";
+
+    nameElement.className = role === "user"
+        ? "text-xs font-semibold text-slate-500 mb-1"
+        : "text-xs font-semibold text-teal-700 mb-1";
+
+    messageElement.textContent = message;
+
+    messageElement.className = role === "user"
+        ? "bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-700 max-w-[85%] shadow-sm whitespace-pre-wrap break-words"
+        : "bg-teal-50 border border-teal-100 rounded-2xl rounded-tr-sm px-4 py-3 text-sm text-slate-700 max-w-[85%] whitespace-pre-wrap break-words";
+
+    wrapper.className = role === "user"
+        ? ""
+        : "flex flex-col items-end";
+
+    wrapper.appendChild(nameElement);
+    wrapper.appendChild(messageElement);
+
+    chatTranscript.appendChild(wrapper);
+
+    chatTranscript.scrollTop = chatTranscript.scrollHeight;
+}
+
+
+// Show processing spinner
+function showSpinner() {
+
+    const agentActivity = document.getElementById("agent-activity");
+
+    if (document.getElementById("agent-spinner")) return;
+
+    const spinner = document.createElement("div");
+
+    spinner.id = "agent-spinner";
+
+    spinner.className = "flex items-center gap-2 text-sm text-slate-400";
+
+    spinner.innerHTML = `
+        <span class="w-2 h-2 bg-teal-500 rounded-full animate-bounce"></span>
+        <span>Agent is processing...</span>
+    `;
+
+    agentActivity.appendChild(spinner);
+
+    agentActivity.scrollTop = agentActivity.scrollHeight;
+}
+
+
+// Hide processing spinner
+function hideSpinner() {
+
+    document.getElementById("agent-spinner")?.remove();
+
+}
+
+
+// Append new agent activity
+function appendLog(type, message) {
+
+    const agentActivity = document.getElementById("agent-activity");
+
+    const time = new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+    });
+
+    const badgeColors = {
+        tool_call: "bg-blue-100 text-blue-700",
+        tool_result: "bg-slate-100 text-slate-700",
+        manager: "bg-amber-100 text-amber-700",
+        risk: "bg-red-100 text-red-700",
+        final: "bg-emerald-100 text-emerald-700"
+    };
+
+    const log = document.createElement("div");
+
+    log.className = "border-l-2 border-slate-200 pl-4";
+
+    const header = document.createElement("div");
+
+    header.className = "flex items-center gap-2 mb-2";
+
+    const badge = document.createElement("span");
+
+    badge.className = `px-2 py-1 rounded-md text-xs font-semibold ${badgeColors[type] || "bg-slate-100 text-slate-700"}`;
+
+    badge.textContent = type.replace("_", " ").toUpperCase();
+
+    const timestamp = document.createElement("span");
+
+    timestamp.className = "text-xs text-slate-400";
+
+    timestamp.textContent = time;
+
+    const content = document.createElement("p");
+
+    content.className = "text-sm text-slate-600 leading-relaxed whitespace-pre-wrap break-words";
+
+    content.textContent = message;
+
+    header.appendChild(badge);
+    header.appendChild(timestamp);
+
+    log.appendChild(header);
+    log.appendChild(content);
+
+    agentActivity.appendChild(log);
+
+    agentActivity.scrollTop = agentActivity.scrollHeight;
+}
+
+
+// Server-Sent Events
+const conversationId = {{ conversation.id }};
+
+const source = new EventSource(
+    `/support/dashboard/stream/${conversationId}`
+);
+
+source.onmessage = (e) => {
+
+    const event = JSON.parse(e.data);
+
+    if (event.type === "done") {
+
+        hideSpinner();
+
+        source.close();
+
+        return;
+    }
+
+    hideSpinner();
+
+    if (event.type === "user_message") {
+
+        appendMessage("user", event.name, event.message);
+
+    }
+
+    else if (event.type === "final") {
+
+        appendLog(event.type, event.message);
+
+        appendMessage("assistant", "Anjali", event.message);
+
+    }
+
+    else {
+
+        appendLog(event.type, event.message);
+
+    }
+
+    if (event.type !== "final") {
+
+        showSpinner();
+
+    }
+
+};
+
+
+source.onerror = () => {
+
+    console.log("SSE connection closed.");
+
+    hideSpinner();
+
+    source.close();
+
+};
+
+
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const chatTranscript = document.getElementById("chat-transcript");
+
+    const agentActivity = document.getElementById("agent-activity");
+
+    chatTranscript.scrollTop = chatTranscript.scrollHeight;
+
+    agentActivity.scrollTop = agentActivity.scrollHeight;
+
+});
+
+</script>
+
+{% endblock %}

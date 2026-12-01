@@ -1,0 +1,115 @@
+
+{% extends "myapp/base.html" %}
+
+{% block body %}
+
+<div class="min-h-screen bg-gray-50 py-12 px-4">
+
+    <div class="max-w-6xl mx-auto">
+
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">Delivery Address</h1>
+            <p class="text-gray-500 mt-2">Add your address to continue with your order.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- Address Form -->
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-md border border-gray-100 p-6 md:p-8">
+
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center text-xl">
+                        📍
+                    </div>
+
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-800">Add New Address</h2>
+                        <p class="text-sm text-gray-500">Where should we deliver your order?</p>
+                    </div>
+                </div>
+
+                <form method="post" action="" class="space-y-5">
+
+                    {% csrf_token %}
+
+                    <div class="text-gray-700 space-y-4">
+                        {{ form }}
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit"
+                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-semibold shadow-md transition duration-300">
+                        Save Address
+                    </button>
+
+                </form>
+
+            </div>
+
+            <!-- Delivery Info -->
+            <div class="lg:col-span-1">
+
+                <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-6">
+
+                    <h3 class="text-xl font-bold text-gray-800 mb-5">
+                        Delivery Information
+                    </h3>
+
+                    <div class="space-y-4">
+
+                        <div class="flex items-start gap-3">
+                            <span class="text-xl">🚚</span>
+                            <div>
+                                <h4 class="font-semibold text-gray-800">Fast Delivery</h4>
+                                <p class="text-sm text-gray-500">Your products will be delivered to your doorstep.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3">
+                            <span class="text-xl">🔒</span>
+                            <div>
+                                <h4 class="font-semibold text-gray-800">Secure Checkout</h4>
+                                <p class="text-sm text-gray-500">Your address information is securely stored.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3">
+                            <span class="text-xl">📦</span>
+                            <div>
+                                <h4 class="font-semibold text-gray-800">Order Tracking</h4>
+                                <p class="text-sm text-gray-500">Track your order after placing it.</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Place Order -->
+                <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-6 mt-6">
+
+                    <h3 class="font-bold text-indigo-900 text-lg">
+                        Ready to order?
+                    </h3>
+
+                    <p class="text-sm text-indigo-700 mt-2">
+                        Add your delivery address and proceed to place your order.
+                    </p>
+
+                    <a href="{% url 'placeorder' %}"
+                       class="block text-center w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-semibold mt-5 transition duration-300 shadow-md">
+                        Place Order →
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock body %}

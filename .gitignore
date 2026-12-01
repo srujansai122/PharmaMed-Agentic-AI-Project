@@ -1,0 +1,47 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Django databases & logs
+*.sqlite3
+*.sqlite3-journal
+*.log
+local_settings.py
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Static & Media files (generated/uploaded)
+/staticfiles/
+/static_cdn/
+/media/
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.pytest_cache/
+nosetests.xml
+coverage.xml
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# IDE & OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

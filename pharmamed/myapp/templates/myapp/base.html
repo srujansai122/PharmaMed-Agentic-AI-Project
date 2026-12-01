@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PharmaMed pharmacy and healthcare management application">
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <title>{% block title %}PharmaMed{% endblock %}</title>
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+
+    <nav class="sticky top-0 z-50 bg-white border-b border-gray-100 shadow-sm">
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="flex items-center justify-between h-20">
+
+                <a href="{% url 'index' %}" class="flex items-center gap-2.5">
+
+                    <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-teal-600 text-white text-2xl font-bold shadow-sm">
+                        +
+                    </div>
+
+                    <div class="text-2xl font-bold tracking-tight text-gray-900">
+                        Pharma<span class="text-teal-600">Med</span>
+                    </div>
+
+                </a>
+
+                <div class="hidden md:flex items-center gap-8">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'index' %}"
+                       class="text-gray-600 font-medium hover:text-teal-600 transition">
+                        Home
+                    </a>
+
+                    <a href="{% url 'orders_list' %}"
+                                class="text-gray-600 font-medium hover:text-teal-600 transition">
+                                    Orders
+                    </a>
+
+                <a href="{% url 'cart-overview' %}" class="relative flex items-center gap-2">
+                <span>Cart</span>
+
+                <span id="cart-qty"
+                    class="bg-teal-600 text-white rounded-full px-2 py-0.5 text-xs">
+                    {{ cart|length }}
+                </span>
+                {% endif %}
+            </a>
+
+                </div>
+                {% if user.is_authenticated %}
+                <div class="hidden md:flex items-center gap-4">
+                    
+                    <a href="{% url 'logout' %}"
+                    class="px-5 py-2.5 rounded-lg bg-teal-600 text-white font-semibold hover:bg-teal-700 shadow-sm transition">
+                    Logout
+                </a>
+               </div>
+               {% else %}
+                <div class="hidden md:flex items-center gap-4">
+                    
+                <a href="{% url 'login' %}"
+                    class="px-5 py-2.5 rounded-lg bg-teal-600 text-white font-semibold hover:bg-teal-700 shadow-sm transition">
+                    Login
+                </a>
+                <a href="{% url 'register' %}"
+                    class="px-5 py-2.5 rounded-lg bg-teal-600 text-white font-semibold hover:bg-teal-700 shadow-sm transition">
+                    Register
+                </a>
+               </div>
+            {% endif %}
+
+                <!-- Mobile Menu Button -->
+                <button type="button"
+                        id="menuBtn"
+                        class="md:hidden flex items-center justify-center w-10 h-10 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 transition"
+                        aria-label="Toggle Menu"
+                        aria-expanded="false">
+
+                    <svg id="menuIcon" xmlns="http://www.w3.org/2000/svg"
+                         fill="none" viewBox="0 0 24 24"
+                         stroke-width="2" stroke="currentColor"
+                         class="w-6 h-6">
+
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M4 6h16M4 12h16M4 18h16"/>
+
+                    </svg>
+
+                </button>
+
+            </div>
+
+            <!-- Mobile Navigation -->
+            <div id="mobileMenu" class="hidden md:hidden pb-5">
+
+                <div class="flex flex-col gap-1">
+
+                    <a href="{% url 'index' %}"
+                       class="px-4 py-3 rounded-lg text-gray-600 hover:bg-teal-50 hover:text-teal-700 font-medium transition">
+                        Home
+                    </a>
+
+                    <a href="{% url 'orders_list' %}"
+                       class="px-4 py-3 rounded-lg text-gray-600 hover:bg-teal-50 hover:text-teal-700 font-medium transition">
+                        Orders
+                    </a>
+
+                    <!-- Mobile Cart -->
+                    <a href="{% url 'cart-overview' %}" class="flex items-center justify-between">
+                        <span>Cart</span>
+
+                        <span id="mobile-cart-qty"
+                            class="bg-teal-600 text-white rounded-full px-2 py-0.5 text-xs">
+                            {{ cart|length }}
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Mobile Login -->
+                <div class="mt-4">
+
+                    <a href="#"
+                       class="block text-center px-4 py-3 rounded-lg bg-teal-600 text-white font-semibold hover:bg-teal-700 transition">
+                        Login
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        {% block body %}
+        {% endblock %}
+    </main>
+
+    <!-- Mobile Menu Script -->
+    <script>
+
+        const menuBtn = document.getElementById("menuBtn");
+        const mobileMenu = document.getElementById("mobileMenu");
+
+        menuBtn.addEventListener("click", () => {
+
+            mobileMenu.classList.toggle("hidden");
+
+            const isOpen = !mobileMenu.classList.contains("hidden");
+
+            menuBtn.setAttribute("aria-expanded", isOpen);
+
+            menuBtn.innerHTML = isOpen
+                ? `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                    stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                   </svg>`
+                : `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                    stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                   </svg>`;
+
+        });
+
+    </script>
+
+</body>
+</html>

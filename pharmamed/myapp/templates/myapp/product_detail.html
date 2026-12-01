@@ -1,0 +1,213 @@
+
+{% extends "myapp/base.html" %}
+
+{% block title %}{{ product.name }} | PharmaMed{% endblock %}
+
+{% block body %}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="text-sm text-gray-500 mb-8">
+        <a href="{% url 'index' %}" class="hover:text-teal-600">Home</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-800">{{ product.name }}</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 bg-white p-5 sm:p-8 rounded-2xl border border-gray-100 shadow-sm">
+
+        <!-- Product Image -->
+        <div class="bg-gray-50 rounded-2xl min-h-80 sm:min-h-[450px] flex items-center justify-center p-8">
+
+            {% if product.image %}
+                <img src="{{ product.image.url }}"
+                     alt="{{ product.name }}"
+                     class="w-full max-h-[400px] object-contain">
+            {% else %}
+                <p class="text-gray-400">No image available</p>
+            {% endif %}
+
+        </div>
+
+        <!-- Product Information -->
+        <div class="flex flex-col justify-center">
+
+            <span class="inline-flex w-fit px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-sm font-semibold mb-4">
+                {{ product.category }}
+            </span>
+
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-900">
+                {{ product.name }}
+            </h1>
+
+            <p class="text-gray-500 mt-5 leading-7">
+                {{ product.description }}
+            </p>
+
+            <!-- Price -->
+            <div class="mt-6">
+                <p class="text-sm text-gray-500">Price</p>
+                <p class="text-3xl font-bold text-teal-700 mt-1">
+                    ₹{{ product.price }}
+                </p>
+            </div>
+
+            <!-- Stock Status -->
+            <div class="mt-5">
+
+                {% if product.in_stock and product.stock > 0 %}
+                    <span class="inline-flex items-center gap-2 text-green-700 bg-green-50 px-4 py-2 rounded-lg text-sm font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                        Available in Stock
+                    </span>
+                {% else %}
+                    <span class="inline-flex items-center gap-2 text-red-700 bg-red-50 px-4 py-2 rounded-lg text-sm font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                        Currently Unavailable
+                    </span>
+                {% endif %}
+
+            </div>
+
+            <p class="text-gray-500 text-sm mt-4">
+                {% if product.in_stock and product.stock > 0 %}
+                    {{ product.stock }} units available
+                {% else %}
+                    Currently unavailable
+                {% endif %}
+            </p>
+
+            {% if product.in_stock and product.stock > 0 %}
+
+            <div class="mt-6">
+
+                <label for="select" class="block text-sm font-semibold text-gray-700 mb-2">
+                    Select Quantity
+                </label>
+
+                <select id="select"
+                    class="w-32 px-4 py-3 bg-white border border-gray-300 rounded-xl
+                           text-gray-700 font-medium outline-none cursor-pointer
+                           focus:ring-2 focus:ring-teal-500 focus:border-teal-500
+                           hover:border-teal-400 transition">
+
+                    {% for i in "123456789"|make_list %}
+                        {% if forloop.counter <= product.stock %}
+                            <option value="{{ forloop.counter }}">
+                                {{ forloop.counter }}
+                            </option>
+                        {% endif %}
+                    {% endfor %}
+
+                </select>
+
+                <p class="text-xs text-gray-500 mt-2">
+                    Maximum 9 units per order
+                </p>
+
+            </div>
+
+            {% endif %}
+
+            <div class="flex flex-col sm:flex-row gap-4 mt-8">
+
+                {% if product.in_stock and product.stock > 0 %}
+
+                    <button value="{{ product.id }}"
+                            id="add-to-cart"
+                            type="button"
+                            class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3.5 rounded-xl transition">
+
+                        Add to Cart
+
+                    </button>
+
+                {% else %}
+
+                    <button type="button" disabled
+                        class="flex-1 bg-gray-300 text-gray-500 font-semibold py-3.5 rounded-xl cursor-not-allowed">
+
+                        Out of Stock
+
+                    </button>
+
+                {% endif %}
+
+                <a href="{% url 'index' %}"
+                   class="flex-1 text-center border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold py-3.5 rounded-xl transition">
+
+                    Continue Shopping
+
+                </a>
+
+            </div>
+
+            <p id="cart-message" class="mt-4 text-sm font-medium"></p>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- AJAX -->
+<script>
+
+    $(document).on("click", "#add-to-cart", function(e) {
+
+        e.preventDefault();
+
+        let button = $(this);
+
+        let productId = button.val();
+
+        let quantity = $("#select").val();
+
+        button.prop("disabled", true);
+        button.text("Adding...");
+
+        $.ajax({
+
+            type: "POST",
+
+            url: '{% url "cart_add" %}',
+
+            data: {
+                csrfmiddlewaretoken: "{{ csrf_token }}",
+                product_id: productId,
+                product_quantity: quantity
+            },
+
+            success: function(json) {
+                $("#cart-qty").text(json.qty);
+                $("#mobile-cart-qty").text(json.qty);
+
+                $("#cart-message")
+                    .removeClass("text-red-600")
+                    .addClass("text-green-600")
+                    .text("Product added successfully!");
+            },
+
+            error: function(xhr) {
+
+                console.log("Error:", xhr.responseText);
+
+                $("#cart-message")
+                    .removeClass("text-green-600")
+                    .addClass("text-red-600")
+                    .text(xhr.responseJSON?.error || "Unable to add product to cart.");
+
+                button.text("Add to Cart");
+
+            },
+
+            complete: function() {
+
+                button.prop("disabled", false);
+
+            }
+
+        });
+
+    });
+
+</script>
+
+{% endblock %}

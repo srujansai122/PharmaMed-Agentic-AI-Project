@@ -1,0 +1,178 @@
+{% extends "support/base.html" %}
+{% block content %}
+
+<div class="max-w-7xl mx-auto px-6 py-8">
+
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">
+            Complaint Management
+        </h1>
+        <p class="text-gray-500 mt-2">
+            View and manage customer complaints.
+        </p>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="mb-4 p-4 rounded-lg
+                {% if message.tags == 'success' %}
+                    bg-green-100 text-green-800
+                {% else %}
+                    bg-red-100 text-red-800
+                {% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <!-- Complaints Table -->
+    <div class="bg-white rounded-xl shadow overflow-x-auto">
+
+        <table class="w-full text-sm text-left">
+
+            <thead class="bg-gray-100 text-gray-700 uppercase text-xs">
+                <tr>
+                    <th class="px-5 py-4">ID</th>
+                    <th class="px-5 py-4">Customer</th>
+                    <th class="px-5 py-4">Order</th>
+                    <th class="px-5 py-4">Complaint</th>
+                    <th class="px-5 py-4">Severity</th>
+                    <th class="px-5 py-4">Status</th>
+                    <th class="px-5 py-4">Created</th>
+                    <th class="px-5 py-4">Update</th>
+                </tr>
+            </thead>
+
+            <tbody class="divide-y divide-gray-200">
+
+                {% for complaint in complaints %}
+
+                <tr class="hover:bg-gray-50">
+
+                    <!-- Complaint ID -->
+                    <td class="px-5 py-4 font-semibold">
+                        #{{ complaint.id }}
+                    </td>
+
+                    <!-- User -->
+                    <td class="px-5 py-4">
+                        <div class="font-medium text-gray-800">
+                            {{ complaint.user.username }}
+                        </div>
+                        <div class="text-gray-500 text-xs">
+                            {{ complaint.user.email }}
+                        </div>
+                    </td>
+
+                    <!-- Order -->
+                    <td class="px-5 py-4">
+                        {% if complaint.order %}
+                            #{{ complaint.order.id }}
+                        {% else %}
+                            <span class="text-gray-400">N/A</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Complaint -->
+                    <td class="px-5 py-4 min-w-[220px]">
+                        <div class="font-medium text-gray-800">
+                            {{ complaint.title }}
+                        </div>
+
+                        <p class="text-gray-500 mt-1">
+                            {{ complaint.description|truncatechars:100 }}
+                        </p>
+                    </td>
+
+                    <!-- Severity -->
+                    <td class="px-5 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold
+                            {% if complaint.severity == 'LOW' %}
+                                bg-green-100 text-green-700
+                            {% elif complaint.severity == 'MEDIUM' %}
+                                bg-yellow-100 text-yellow-700
+                            {% elif complaint.severity == 'HIGH' %}
+                                bg-orange-100 text-orange-700
+                            {% elif complaint.severity == 'CRITICAL' %}
+                                bg-red-100 text-red-700
+                            {% endif %}">
+                            {{ complaint.get_severity_display }}
+                        </span>
+                    </td>
+
+                    <!-- Current Status -->
+                    <td class="px-5 py-4">
+                        <span class="px-3 py-1 w-full rounded-full text-xs font-semibold
+                            {% if complaint.status == 'OPEN' %}
+                                bg-blue-100 text-blue-700
+                            {% elif complaint.status == 'IN_PROGRESS' %}
+                                bg-yellow-100 text-yellow-700
+                            {% elif complaint.status == 'RESOLVED' %}
+                                bg-green-100 text-green-700
+                            {% elif complaint.status == 'REJECTED' %}
+                                bg-red-100 text-red-700
+                            {% endif %}">
+                            {{ complaint.get_status_display }}
+                        </span>
+                    </td>
+
+                    <!-- Created Date -->
+                    <td class="px-5 py-4 text-gray-500 whitespace-nowrap">
+                        {{ complaint.created_at|date:"d M Y, h:i A" }}
+                    </td>
+
+                    <!-- Update Status -->
+                    <td class="px-5 py-4 min-w-[190px]">
+
+                        <form method="post"
+                              action="{% url 'update_complaint_status' complaint.id %}"
+                              class="flex flex-col gap-2">
+                            {% csrf_token %}
+
+                            <select name="status"
+                                    class="border border-gray-300 rounded-lg px-3 py-2 w-full">
+
+                                {% for value, label in status_choices %}
+                                    <option value="{{ value }}"
+                                        {% if complaint.status == value %}
+                                            selected
+                                        {% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+
+                            <button type="submit"
+                                    class="bg-indigo-600 text-white px-3 py-2 rounded-lg hover:bg-indigo-700 w-full">
+                                Update Status
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="8"
+                        class="text-center py-12 text-gray-500">
+                        No complaints found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
